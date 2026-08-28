@@ -1,0 +1,14 @@
+experiment_name: tapt_adapted_distilbert
+model:
+  base_model: results/dapt_checkpoint   # output of dapt.yaml run
+  domain_adapted: true
+training:
+  epochs: 4
+  batch_size: 16
+  learning_rate: 2e-5
+  max_seq_length: 256
+data:
+  train_path: data/processed/train.csv
+  val_path: data/processed/val.csv
+  test_path: data/processed/test.csv
+output_dir: results/adapted_distilbert

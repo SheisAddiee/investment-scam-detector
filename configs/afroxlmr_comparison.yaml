@@ -1,0 +1,24 @@
+experiment_name: afroxlmr_domain_adapted
+model:
+  base_model: Davlan/afro-xlmr-base
+  domain_adapted: true
+pretraining:
+  objective: masked_language_modeling
+  epochs: 2
+  batch_size: 8            # smaller — larger model, same VRAM budget
+  learning_rate: 5e-5
+  max_seq_length: 256
+training:
+  epochs: 4
+  batch_size: 8
+  learning_rate: 2e-5
+  max_seq_length: 256
+data:
+  unlabeled_corpus_path: data/processed/unlabeled_finance_text.txt
+  train_path: data/processed/train.csv
+  val_path: data/processed/val.csv
+  test_path: data/processed/test.csv
+output_dir: results/afroxlmr_adapted
+notes: >
+  Heavier than DistilBERT-multilingual — run only once the pipeline is proven stable
+  on the lighter baseline/adapted configs.

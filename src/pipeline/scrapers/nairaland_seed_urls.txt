@@ -1,0 +1,16 @@
+# Seed list of Nairaland threads about investment scams, found via search.
+# Feed these to nairaland_scraper.py as a starting point. This is NOT
+# exhaustive - keep adding to it as you find more threads (via Nairaland's
+# own search, or news articles linking back to specific threads).
+
+https://www.nairaland.com/3863296/scam-alert-ponzi-scheme-donation
+https://www.nairaland.com/6389724/nairaland-investment-referal-program-forum
+https://www.nairaland.com/7564082/nairaland-investment-thread-full-frauds
+https://www.nairaland.com/5763419/nairaland-investment-platform-scam
+https://www.nairaland.com/8705530/nigerians-react-nrc-ponzi-scheme
+https://www.nairaland.com/4315923/stakerrs.com-scam
+https://www.nairaland.com/8566414/crypto-p2p-scams-nigeria-rise
+https://www.nairaland.com/5486596/ponzi-scam-fraud-schemes-fronting
+
+# Run like:
+#   python nairaland_scraper.py $(grep -v '^#' nairaland_seed_urls.txt)

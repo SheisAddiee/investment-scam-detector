@@ -1,0 +1,14 @@
+experiment_name: baseline_distilbert_multilingual
+model:
+  base_model: distilbert-base-multilingual-cased
+  domain_adapted: false
+training:
+  epochs: 4
+  batch_size: 16
+  learning_rate: 2e-5
+  max_seq_length: 256
+data:
+  train_path: data/processed/train.csv
+  val_path: data/processed/val.csv
+  test_path: data/processed/test.csv
+output_dir: results/baseline_distilbert

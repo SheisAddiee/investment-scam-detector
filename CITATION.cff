@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you reference this work, please cite it as below."
+title: "Explainable Domain Adaptation of Transformer-Based Language Models for Detecting Investment Scams in Nigerian Online Text"
+authors:
+  - family-names: "Mohammed"
+    affiliation: "Nile University of Nigeria"
+date-released: 2026
+license: MIT

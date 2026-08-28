@@ -1,0 +1,13 @@
+experiment_name: dapt_pretraining
+model:
+  base_model: distilbert-base-multilingual-cased
+pretraining:
+  objective: masked_language_modeling
+  mlm_probability: 0.15
+  epochs: 3
+  batch_size: 16
+  learning_rate: 5e-5
+  max_seq_length: 256
+data:
+  unlabeled_corpus_path: data/processed/unlabeled_finance_text.txt
+output_dir: results/dapt_checkpoint

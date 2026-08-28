@@ -1,0 +1,12 @@
+split:
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  seed: 42
+
+labeling:
+  min_agreement_sample_pct: 0.15   # % of each batch double-annotated for kappa
+
+cleaning:
+  min_text_length: 20              # characters — drop near-empty posts
+  dedupe: true

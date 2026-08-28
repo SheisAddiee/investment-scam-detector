@@ -1,0 +1,44 @@
+stages:
+  scrape_sec:
+    cmd: python src/pipeline/scrapers/sec_scraper.py
+    outs:
+      - data/raw/sec_nigeria.jsonl
+
+  scrape_nairaland:
+    cmd: >
+      python src/pipeline/scrapers/nairaland_scraper.py
+      $(grep -v '^#' src/pipeline/scrapers/nairaland_seed_urls.txt)
+    outs:
+      - data/raw/nairaland.jsonl
+
+  clean:
+    cmd: python src/pipeline/cleaning.py
+    deps:
+      - data/raw
+      - src/pipeline/cleaning.py
+    outs:
+      - data/interim/cleaned.jsonl
+
+  build_dataset:
+    cmd: python src/pipeline/build_dataset.py
+    deps:
+      - data/interim/cleaned.jsonl
+      - src/pipeline/build_dataset.py
+    params:
+      - params.yaml:
+          - split.train_ratio
+          - split.val_ratio
+          - split.test_ratio
+          - split.seed
+    outs:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+
+# Model training stages run in Colab (GPU), not locally — they consume
+# data/processed/*.parquet as produced above but are tracked here for
+# reference/reproducibility, not run via `dvc repro` on a CPU-only machine.
+#   - baseline: configs/baseline.yaml
+#   - dapt:     configs/dapt.yaml
+#   - tapt_adapted: configs/tapt_adapted.yaml
+#   - afroxlmr_comparison: configs/afroxlmr_comparison.yaml
