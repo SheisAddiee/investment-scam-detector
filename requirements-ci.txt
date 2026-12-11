@@ -4,7 +4,7 @@
 # installed only by .github/workflows/dependency-health.yml.
 pandas==2.2.2
 numpy==1.26.4
-pyarrow==17.0.0
+pyarrow==23.0.1
 pyyaml==6.0.2
 python-dotenv==1.0.1
 openpyxl==3.1.5
