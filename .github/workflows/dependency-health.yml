@@ -1,0 +1,51 @@
+name: Dependency health
+
+# Installs the full requirements.txt (torch, transformers, gradio, ...) and checks
+# that it resolves and imports. This is slow and heavy, so it runs weekly and
+# when the requirements change, not on every push.
+
+on:
+  schedule:
+    - cron: "17 5 * * 3" # Wednesdays 05:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - requirements.txt
+      - .github/workflows/dependency-health.yml
+
+concurrency:
+  group: dependency-health-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full-install:
+    name: Install everything and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # CPU-only torch: the CUDA build is several GB and CI has no GPU.
+      - name: Install CPU torch
+        run: pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install requirements.txt
+        run: pip install -r requirements.txt
+
+      - name: Check for conflicting dependencies
+        run: pip check
+
+      - name: Import the main libraries
+        run: python -c "import torch, transformers, datasets, sklearn, pandas, lime, shap, gradio; print('imports ok')"
+
+      - name: Build the Gradio app (does not launch it)
+        run: python -c "import app.gradio_app as a; print(type(a.demo).__name__)"

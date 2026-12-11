@@ -1,0 +1,42 @@
+name: Security
+
+on:
+  schedule:
+    - cron: "41 6 * * 1" # Mondays 06:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - requirements.txt
+      - src/pipeline/scrapers/requirements.txt
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    name: Known vulnerabilities in pinned packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Report only. The pinned versions (for example gradio 4.44.0) already have
+    # published advisories, so failing here would keep every run red. Read the
+    # summary, and upgrade the packages that matter for what is deployed.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Audit requirements
+        run: |
+          {
+            echo "## pip-audit"
+            echo
+            echo '```'
+            pip-audit -r requirements.txt --no-deps --disable-pip --progress-spinner off || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

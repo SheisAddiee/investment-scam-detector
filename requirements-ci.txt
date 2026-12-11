@@ -1,0 +1,17 @@
+# Lightweight dependencies for CI: enough to lint and run the unit tests.
+# Versions match requirements.txt where a package appears in both, so CI tests
+# the same code paths. The heavy packages (torch, transformers, gradio, ...) are
+# installed only by .github/workflows/dependency-health.yml.
+pandas==2.2.2
+numpy==1.26.4
+pyarrow==17.0.0
+pyyaml==6.0.2
+python-dotenv==1.0.1
+openpyxl==3.1.5
+ftfy==6.2.3
+
+pytest==8.3.2
+pytest-cov==5.0.0
+black==24.8.0
+isort==5.13.2
+flake8==7.1.1
