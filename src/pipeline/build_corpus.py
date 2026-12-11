@@ -31,8 +31,8 @@ Outputs go to data/processed/ (git-ignored): train/val/test as .csv (for the
 Colab notebooks) and .parquet (for the pipeline), plus counts.json.
 
 Usage:
-  python src/pipeline/build_corpus.py --annotated master_annotated_FINAL.xlsx \\
-      new_records_to_label_FINAL.xlsx --out data/processed
+  python src/pipeline/build_corpus.py --annotated data/interim/master_annotated_FINAL.xlsx \\
+      data/interim/new_records_to_label.xlsx --out data/processed
 """
 
 from __future__ import annotations
