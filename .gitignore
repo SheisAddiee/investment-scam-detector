@@ -20,8 +20,13 @@ env/
 .ipynb_checkpoints/
 
 # --- Data ---
-# Raw scraped data (small JSONL text files) IS committed to git for backup.
-# Only exclude genuinely large/binary formats if they show up later.
+# Raw scraped data and annotation files contain personal/contact details
+# (phone numbers, bank accounts, names) and are NOT committed. Keep them
+# locally / in private backup storage. Only masked outputs are shared.
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
 data/processed/*.csv
 data/processed/*.parquet
 !data/processed/.gitkeep
