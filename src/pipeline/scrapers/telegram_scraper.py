@@ -17,8 +17,8 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from telethon.sync import TelegramClient
 from telethon.errors import ChannelPrivateError, UsernameNotOccupiedError
+from telethon.sync import TelegramClient
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _base import make_record, save_records  # noqa: E402
@@ -40,7 +40,9 @@ def scrape_channel(client, channel_username: str, limit: int = 200) -> list[dict
     try:
         entity = client.get_entity(channel_username)
     except (ChannelPrivateError, ValueError):
-        print(f"  -> Cannot access @{channel_username} (private, or username not found) - skipping")
+        print(
+            f"  -> Cannot access @{channel_username} (private, or username not found) - skipping"
+        )
         return records
     except UsernameNotOccupiedError:
         print(f"  -> @{channel_username} does not exist - skipping")
@@ -63,7 +65,9 @@ def scrape_channel(client, channel_username: str, limit: int = 200) -> list[dict
 def main():
     channels = sys.argv[1:]
     if not channels:
-        print("Usage: python telegram_scraper.py CHANNEL_USERNAME [CHANNEL_USERNAME ...]")
+        print(
+            "Usage: python telegram_scraper.py CHANNEL_USERNAME [CHANNEL_USERNAME ...]"
+        )
         sys.exit(1)
 
     with TelegramClient("scam_detector_session", API_ID, API_HASH) as client:

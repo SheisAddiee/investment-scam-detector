@@ -4,13 +4,16 @@ real scam pitches - a much better channel-discovery method than generic web
 search, since these are confirmed to be links Nigerian scam operators
 actually posted, not generic global trading-signal listicles.
 """
+
 import json
 import re
 from pathlib import Path
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
 
-TG_PATTERN = re.compile(r"(?:t\s*\.\s*me|telegram\.me)/(\+?[A-Za-z0-9_]+)", re.IGNORECASE)
+TG_PATTERN = re.compile(
+    r"(?:t\s*\.\s*me|telegram\.me)/(\+?[A-Za-z0-9_]+)", re.IGNORECASE
+)
 JOINCHAT_PATTERN = re.compile(r"joinchat/([A-Za-z0-9]+)")
 
 found = set()
@@ -32,4 +35,6 @@ for kind, handle in sorted(found):
     if kind == "channel":
         print(f"  Public channel: @{handle}  (https://t.me/{handle})")
     else:
-        print(f"  Private invite link (cannot join without being added - skip): joinchat/{handle}")
+        print(
+            f"  Private invite link (cannot join without being added - skip): joinchat/{handle}"
+        )

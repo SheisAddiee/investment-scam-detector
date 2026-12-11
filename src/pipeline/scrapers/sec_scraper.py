@@ -25,11 +25,11 @@ if TYPE_CHECKING:  # help static analyzers recognize the requests types
     import requests
 
 try:
-    import requests
+    import requests  # noqa: F811
 except Exception:  # pragma: no cover - fallback when requests not available
     # Minimal fallback implementing the parts of requests used in this file.
-    import urllib.request
     import urllib.error
+    import urllib.request
 
     class _Response:
         def __init__(self, content, status_code):
@@ -38,7 +38,9 @@ except Exception:  # pragma: no cover - fallback when requests not available
 
         def raise_for_status(self):
             if not (200 <= self.status_code < 300):
-                raise urllib.error.HTTPError(None, self.status_code, "HTTP error", None, None)
+                raise urllib.error.HTTPError(
+                    None, self.status_code, "HTTP error", None, None
+                )
 
     class requests:  # type: ignore
         @staticmethod
@@ -49,12 +51,13 @@ except Exception:  # pragma: no cover - fallback when requests not available
                     content = resp.read()
                     status = resp.getcode()
             except urllib.error.HTTPError as e:
-                content = e.read() if hasattr(e, 'read') else b''
-                status = e.code if hasattr(e, 'code') else 500
+                content = e.read() if hasattr(e, "read") else b""
+                status = e.code if hasattr(e, "code") else 500
             return _Response(content, status)
-from bs4 import BeautifulSoup
+
 
 from _base import DEFAULT_HEADERS, make_record, save_records
+from bs4 import BeautifulSoup
 
 URL = "https://sec.gov.ng/for-investors/known-investment-scams/"
 SOURCE_NAME = "sec_nigeria"

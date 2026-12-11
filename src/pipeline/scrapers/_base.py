@@ -16,11 +16,12 @@ Schema per record:
 """
 
 import json
-import time
 import random
-import ftfy
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+import ftfy
 
 # A realistic browser User-Agent. Some sites (Nairaland, in testing, returned
 # a bot-detection block on a bare/non-browser request) are sensitive to this.
@@ -42,7 +43,7 @@ DATA_RAW_DIR = Path(__file__).resolve().parents[3] / "data" / "raw"
 def make_record(text: str, source: str, url: str, meta: dict | None = None) -> dict:
     """Build one record in the shared schema. Call this from every scraper."""
     return {
-       "text": ftfy.fix_text(text.strip()),
+        "text": ftfy.fix_text(text.strip()),
         "source": source,
         "url": url,
         "scraped_at": datetime.now(timezone.utc).isoformat(),

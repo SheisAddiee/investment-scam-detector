@@ -16,7 +16,8 @@ EMAIL_PATTERN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # A URL body; must not end in sentence punctuation ("see bit.ly/x." keeps the ".").
 _URL_BODY = r"(?:[^\s<>\"'()\[\]]*[^\s<>\"'()\[\].,;:!?*])?"
 URL_PATTERN = re.compile(
-    r"(?:https?://|www\.)" + _URL_BODY
+    r"(?:https?://|www\.)"
+    + _URL_BODY
     + r"|\b(?:[a-z0-9-]+\.)+(?:com|ng|org|net|io|xyz|biz|info|me|ly|co|africa|news|app|finance|con)"
     r"\b(?:/" + _URL_BODY + r")?",
     re.IGNORECASE,
@@ -49,7 +50,7 @@ _MIXED_PHONE_CANDIDATE = re.compile(
 def _mask_mixed_phone(match):
     s = match.group(0)
     if re.search("(?i)" + _DIGIT_WORDS, s) and len(re.findall(r"\d", s)) >= 7:
-        trailing = s[len(s.rstrip()):]
+        trailing = s[len(s.rstrip()) :]
         return PHONE_TOKEN + trailing
     return s
 

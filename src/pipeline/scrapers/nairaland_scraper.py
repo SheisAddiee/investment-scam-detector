@@ -34,9 +34,8 @@ pagination for long threads.
 import sys
 
 import requests
+from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
 from bs4 import BeautifulSoup
-
-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
 
 SOURCE_NAME = "nairaland"
 
@@ -62,9 +61,7 @@ def scrape_thread(thread_url: str, post_max: int = 50) -> list[dict]:
         text = div.get_text(separator=" ", strip=True)
         if len(text) < 20:  # skip near-empty / signature-only posts
             continue
-        records.append(
-            make_record(text=text, source=SOURCE_NAME, url=thread_url)
-        )
+        records.append(make_record(text=text, source=SOURCE_NAME, url=thread_url))
     return records
 
 

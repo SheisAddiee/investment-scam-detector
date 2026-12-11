@@ -5,20 +5,34 @@ ambiguous ones blank for manual review.
 """
 
 import re
+
 import pandas as pd
-from pathlib import Path
 
 PHONE_PATTERN = re.compile(r"\b0[789]\d{9}\b|\+234\d{10}")
 CONTACT_PATTERNS = [
-    "chat me", "whatsapp", "dm me", "contact me", "call me",
-    "coupon code", "referral link", "sign up now", "click here to join",
-    "academy", "guide you", "mentor", "guarantee", "financial freedom",
-    "trust me", "service charge",
+    "chat me",
+    "whatsapp",
+    "dm me",
+    "contact me",
+    "call me",
+    "coupon code",
+    "referral link",
+    "sign up now",
+    "click here to join",
+    "academy",
+    "guide you",
+    "mentor",
+    "guarantee",
+    "financial freedom",
+    "trust me",
+    "service charge",
 ]
 URL_PATTERN = re.compile(r"https?://\S+|t\s*\.\s*me\S*")
 
 BOILERPLATE_PHRASES = [
-    "leave a reply", "cancel reply", "save my name, email",
+    "leave a reply",
+    "cancel reply",
+    "save my name, email",
     "your email address will not be published",
 ]
 
@@ -52,7 +66,12 @@ def looks_like_explanatory_content(text: str) -> bool:
 
 def main(in_path: str):
     df = pd.read_excel(in_path)
-    counts = {"auto_scam": 0, "auto_exclude": 0, "auto_legitimate": 0, "still_manual": 0}
+    counts = {
+        "auto_scam": 0,
+        "auto_exclude": 0,
+        "auto_legitimate": 0,
+        "still_manual": 0,
+    }
 
     for idx, row in df.iterrows():
         text = row["text"]
@@ -79,7 +98,10 @@ def main(in_path: str):
 
 if __name__ == "__main__":
     import sys
+
     if len(sys.argv) < 2:
-        print("Usage: python pre_label_new_records.py path/to/new_records_to_label.xlsx")
+        print(
+            "Usage: python pre_label_new_records.py path/to/new_records_to_label.xlsx"
+        )
         sys.exit(1)
     main(sys.argv[1])

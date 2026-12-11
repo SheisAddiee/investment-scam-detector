@@ -43,7 +43,9 @@ with gr.Blocks(title="Nigerian Investment Scam Detector") as demo:
         "for each prediction."
     )
 
-    input_text = gr.Textbox(label="Message to check", lines=4, placeholder="Paste text here...")
+    input_text = gr.Textbox(
+        label="Message to check", lines=4, placeholder="Paste text here..."
+    )
     gr.Examples(examples=EXAMPLES, inputs=input_text)
     submit = gr.Button("Check", variant="primary")
 

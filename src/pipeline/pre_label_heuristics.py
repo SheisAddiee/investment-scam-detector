@@ -22,8 +22,15 @@ CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "interim" / "to_annota
 
 PHONE_PATTERN = re.compile(r"\b0[789]\d{9}\b")
 CONTACT_PATTERNS = [
-    "chat me", "whatsapp", "dm me", "contact me", "call me",
-    "coupon code", "referral link", "sign up now", "click here to join",
+    "chat me",
+    "whatsapp",
+    "dm me",
+    "contact me",
+    "call me",
+    "coupon code",
+    "referral link",
+    "sign up now",
+    "click here to join",
 ]
 URL_PATTERN = re.compile(r"https?://\S+")
 
@@ -53,7 +60,12 @@ def main():
         for row in reader:
             rows.append(row)
 
-    counts = {"auto_scam": 0, "auto_legitimate": 0, "still_manual": 0, "already_suggested": 0}
+    counts = {
+        "auto_scam": 0,
+        "auto_legitimate": 0,
+        "still_manual": 0,
+        "already_suggested": 0,
+    }
 
     for row in rows:
         if row["source"] not in ("nairaland", "dubawa"):
@@ -78,10 +90,15 @@ def main():
         writer.writerows(rows)
 
     print("Pre-labeling complete. New suggestions added:")
-    print(f"  Auto-suggested 'scam' (link + contact method found): {counts['auto_scam']}")
-    print(f"  Auto-suggested 'legitimate' (long, explanatory, no pitch pattern): {counts['auto_legitimate']}")
+    print(
+        f"  Auto-suggested 'scam' (link + contact method found): {counts['auto_scam']}"
+    )
+    print(
+        "  Auto-suggested 'legitimate' (long, explanatory, no pitch pattern): "
+        f"{counts['auto_legitimate']}"
+    )
     print(f"  Still blank, needs your manual read: {counts['still_manual']}")
-    print(f"\nRemember: these are SUGGESTIONS, not final labels. Spot-check the")
+    print("\nRemember: these are SUGGESTIONS, not final labels. Spot-check the")
     print("auto-suggested ones (especially 'scam' ones - false positives are")
     print("possible), and definitely still read the ones left blank.")
 

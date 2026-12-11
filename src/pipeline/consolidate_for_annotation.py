@@ -79,7 +79,11 @@ def main():
         by_source[r["source"]] = by_source.get(r["source"], 0) + 1
     print("\nBreakdown by source:")
     for src, count in sorted(by_source.items()):
-        needs_review = "needs full manual read" if not SUGGESTED_LABELS.get(src) else "has suggestion, spot-check"
+        needs_review = (
+            "needs full manual read"
+            if not SUGGESTED_LABELS.get(src)
+            else "has suggestion, spot-check"
+        )
         print(f"  {src}: {count} records ({needs_review})")
 
 

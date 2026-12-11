@@ -43,7 +43,9 @@ def load_held_out_texts() -> set:
     for split in HELD_OUT_SPLITS:
         path = PROCESSED_DIR / f"{split}.parquet"
         if not path.exists():
-            sys.exit(f"ERROR: {path} not found - run finalize_dataset.py stage_b first.")
+            sys.exit(
+                f"ERROR: {path} not found - run finalize_dataset.py stage_b first."
+            )
         texts = pd.read_parquet(path)["text"].dropna()
         held_out.update(normalize(str(t)) for t in texts)
     return held_out
@@ -53,7 +55,12 @@ def main():
     held_out = load_held_out_texts()
     seen = set()
     lines = []
-    stats = {"scraped": 0, "naijasenti": 0, "held_out_skipped": 0, "duplicates_skipped": 0}
+    stats = {
+        "scraped": 0,
+        "naijasenti": 0,
+        "held_out_skipped": 0,
+        "duplicates_skipped": 0,
+    }
 
     def add(text: str, source: str):
         text = normalize(text)
@@ -90,7 +97,9 @@ def main():
                     continue
                 add(line, "naijasenti")
     else:
-        print(f"NOTE: {NAIJASENTI_PATH} not found - run prepare_naijasenti.py first if wanted.")
+        print(
+            f"NOTE: {NAIJASENTI_PATH} not found - run prepare_naijasenti.py first if wanted."
+        )
 
     EXTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     with OUT_PATH.open("w", encoding="utf-8") as f:

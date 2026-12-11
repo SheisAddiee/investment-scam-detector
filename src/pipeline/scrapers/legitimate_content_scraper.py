@@ -8,9 +8,8 @@ were tried and dropped (rate-limited / JavaScript-rendered respectively).
 import sys
 
 import requests  # type: ignore
+from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
 from bs4 import BeautifulSoup  # type: ignore
-
-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
 
 SOURCE_NAME = "legitimate_fintech"
 

@@ -14,7 +14,9 @@ from urllib.request import Request, urlopen
 try:
     from bs4 import BeautifulSoup  # pyright: ignore[reportMissingImports]
 except ImportError as e:
-    raise ImportError("bs4 library is required. Install it with: pip install beautifulsoup4") from e
+    raise ImportError(
+        "bs4 library is required. Install it with: pip install beautifulsoup4"
+    ) from e
 
 from _base import DEFAULT_HEADERS, make_record, save_records
 
@@ -38,7 +40,7 @@ def scrape() -> list[dict]:
 
     records = []
     full_text = soup.get_text(separator="\n", strip=True)
-    lines = [l for l in full_text.split("\n") if l.strip()]
+    lines = [ln for ln in full_text.split("\n") if ln.strip()]
 
     for i, line in enumerate(lines):
         matched_category = next((c for c in KNOWN_CATEGORIES if c in line), None)

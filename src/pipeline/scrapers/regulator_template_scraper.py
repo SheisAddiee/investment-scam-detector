@@ -24,9 +24,8 @@ Check robots.txt for each of these yourself before scraping.
 import sys
 
 import requests
+from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
 from bs4 import BeautifulSoup
-
-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
 
 
 def scrape_page(url: str, source_name: str) -> list[dict]:
@@ -69,7 +68,10 @@ def scrape_many(urls: list[str], source_name: str) -> list[dict]:
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage: python regulator_template_scraper.py SOURCE_NAME URL [URL ...]")
-        print('Example: python regulator_template_scraper.py cbn https://www.cbn.gov.ng/supervision/cpdfraudandscam.html')
+        print(
+            "Example: python regulator_template_scraper.py cbn "
+            "https://www.cbn.gov.ng/supervision/cpdfraudandscam.html"
+        )
         sys.exit(1)
     source_name = sys.argv[1]
     urls = sys.argv[2:]

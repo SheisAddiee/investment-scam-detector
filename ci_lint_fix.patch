@@ -1,0 +1,650 @@
+diff --git a/.flake8 b/.flake8
+new file mode 100644
+index 0000000..efc9f49
+--- /dev/null
++++ b/.flake8
+@@ -0,0 +1,4 @@
++[flake8]
++max-line-length = 100
++# E203 conflicts with black's slice formatting
++extend-ignore = E203
+diff --git a/app/gradio_app.py b/app/gradio_app.py
+index 28a70a2..435ed86 100644
+--- a/app/gradio_app.py
++++ b/app/gradio_app.py
+@@ -43,7 +43,9 @@ with gr.Blocks(title="Nigerian Investment Scam Detector") as demo:
+         "for each prediction."
+     )
+ 
+-    input_text = gr.Textbox(label="Message to check", lines=4, placeholder="Paste text here...")
++    input_text = gr.Textbox(
++        label="Message to check", lines=4, placeholder="Paste text here..."
++    )
+     gr.Examples(examples=EXAMPLES, inputs=input_text)
+     submit = gr.Button("Check", variant="primary")
+ 
+diff --git a/src/data/preprocess.py b/src/data/preprocess.py
+index eecc3d5..eb8b9aa 100644
+--- a/src/data/preprocess.py
++++ b/src/data/preprocess.py
+@@ -16,7 +16,8 @@ EMAIL_PATTERN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+ # A URL body; must not end in sentence punctuation ("see bit.ly/x." keeps the ".").
+ _URL_BODY = r"(?:[^\s<>\"'()\[\]]*[^\s<>\"'()\[\].,;:!?*])?"
+ URL_PATTERN = re.compile(
+-    r"(?:https?://|www\.)" + _URL_BODY
++    r"(?:https?://|www\.)"
++    + _URL_BODY
+     + r"|\b(?:[a-z0-9-]+\.)+(?:com|ng|org|net|io|xyz|biz|info|me|ly|co|africa|news|app|finance|con)"
+     r"\b(?:/" + _URL_BODY + r")?",
+     re.IGNORECASE,
+@@ -49,7 +50,7 @@ _MIXED_PHONE_CANDIDATE = re.compile(
+ def _mask_mixed_phone(match):
+     s = match.group(0)
+     if re.search("(?i)" + _DIGIT_WORDS, s) and len(re.findall(r"\d", s)) >= 7:
+-        trailing = s[len(s.rstrip()):]
++        trailing = s[len(s.rstrip()) :]
+         return PHONE_TOKEN + trailing
+     return s
+ 
+diff --git a/src/pipeline/consolidate_for_annotation.py b/src/pipeline/consolidate_for_annotation.py
+index ff60740..5ae7955 100644
+--- a/src/pipeline/consolidate_for_annotation.py
++++ b/src/pipeline/consolidate_for_annotation.py
+@@ -79,9 +79,13 @@ def main():
+         by_source[r["source"]] = by_source.get(r["source"], 0) + 1
+     print("\nBreakdown by source:")
+     for src, count in sorted(by_source.items()):
+-        needs_review = "needs full manual read" if not SUGGESTED_LABELS.get(src) else "has suggestion, spot-check"
++        needs_review = (
++            "needs full manual read"
++            if not SUGGESTED_LABELS.get(src)
++            else "has suggestion, spot-check"
++        )
+         print(f"  {src}: {count} records ({needs_review})")
+ 
+ 
+ if __name__ == "__main__":
+-    main()
+\ No newline at end of file
++    main()
+diff --git a/src/pipeline/extract_telegram_links.py b/src/pipeline/extract_telegram_links.py
+index 8939b9c..a28f942 100644
+--- a/src/pipeline/extract_telegram_links.py
++++ b/src/pipeline/extract_telegram_links.py
+@@ -4,13 +4,16 @@ real scam pitches - a much better channel-discovery method than generic web
+ search, since these are confirmed to be links Nigerian scam operators
+ actually posted, not generic global trading-signal listicles.
+ """
++
+ import json
+ import re
+ from pathlib import Path
+ 
+ RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
+ 
+-TG_PATTERN = re.compile(r"(?:t\s*\.\s*me|telegram\.me)/(\+?[A-Za-z0-9_]+)", re.IGNORECASE)
++TG_PATTERN = re.compile(
++    r"(?:t\s*\.\s*me|telegram\.me)/(\+?[A-Za-z0-9_]+)", re.IGNORECASE
++)
+ JOINCHAT_PATTERN = re.compile(r"joinchat/([A-Za-z0-9]+)")
+ 
+ found = set()
+@@ -32,4 +35,6 @@ for kind, handle in sorted(found):
+     if kind == "channel":
+         print(f"  Public channel: @{handle}  (https://t.me/{handle})")
+     else:
+-        print(f"  Private invite link (cannot join without being added - skip): joinchat/{handle}")
+\ No newline at end of file
++        print(
++            f"  Private invite link (cannot join without being added - skip): joinchat/{handle}"
++        )
+diff --git a/src/pipeline/finalize_dataset.py b/src/pipeline/finalize_dataset.py
+index db2ed6b..830a8f1 100644
+--- a/src/pipeline/finalize_dataset.py
++++ b/src/pipeline/finalize_dataset.py
+@@ -13,11 +13,12 @@ src.data.preprocess.mask_pii), then produces a stratified train/val/test split p
+ params.yaml's ratios, saved as parquet files ready for Colab.
+ """
+ 
+-import sys
+ import json
+-import pandas as pd
++import sys
+ from pathlib import Path
+ 
++import pandas as pd
++
+ # Allow running as a plain script: `python src/pipeline/finalize_dataset.py ...`
+ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+ from src.data.preprocess import mask_pii  # noqa: E402
+@@ -39,14 +40,16 @@ def stage_a_find_new_records(master_path: str, raw_dir: str, out_path: str):
+                 text = str(rec["text"]).strip()
+                 if text in known_texts:
+                     continue
+-                new_records.append({
+-                    "id": record_id,
+-                    "source": rec["source"],
+-                    "suggested_label": "",
+-                    "final_label": "",
+-                    "text": text,
+-                    "url": rec["url"],
+-                })
++                new_records.append(
++                    {
++                        "id": record_id,
++                        "source": rec["source"],
++                        "suggested_label": "",
++                        "final_label": "",
++                        "text": text,
++                        "url": rec["url"],
++                    }
++                )
+                 record_id += 1
+ 
+     out_df = pd.DataFrame(new_records)
+@@ -55,18 +58,27 @@ def stage_a_find_new_records(master_path: str, raw_dir: str, out_path: str):
+     print("Fill in 'final_label' (scam/legitimate/exclude) for each, then run Stage B.")
+ 
+ 
+-def stage_b_build_final_split(master_path: str, new_labeled_path: str,
+-                               out_dir: str, train_ratio=0.7, val_ratio=0.15, seed=42):
++def stage_b_build_final_split(
++    master_path: str,
++    new_labeled_path: str,
++    out_dir: str,
++    train_ratio=0.7,
++    val_ratio=0.15,
++    seed=42,
++):
+     master = pd.read_excel(master_path)
+     new_labeled = pd.read_excel(new_labeled_path)
+ 
+     if "final_label" not in master.columns and "corrected_label" in master.columns:
+         master["final_label"] = master["corrected_label"]
+ 
+-    combined = pd.concat([
+-        master[["id", "source", "text", "url", "final_label"]],
+-        new_labeled[["id", "source", "text", "url", "final_label"]],
+-    ], ignore_index=True)
++    combined = pd.concat(
++        [
++            master[["id", "source", "text", "url", "final_label"]],
++            new_labeled[["id", "source", "text", "url", "final_label"]],
++        ],
++        ignore_index=True,
++    )
+ 
+     # Replace phone numbers, bank accounts, URLs, emails and @handles with
+     # placeholder tokens ([PHONE], [ACCOUNT], [URL], [EMAIL], [USER]) so the
+@@ -86,9 +98,14 @@ def stage_b_build_final_split(master_path: str, new_labeled_path: str,
+ 
+     def safe_stratified_split(df, train_size, seed):
+         try:
+-            a, b = train_test_split(df, train_size=train_size, stratify=df["label"], random_state=seed)
++            a, b = train_test_split(
++                df, train_size=train_size, stratify=df["label"], random_state=seed
++            )
+         except ValueError:
+-            print("  (too few minority-class examples to stratify this split - falling back to random split)")
++            print(
++                "  (too few minority-class examples to stratify this split - "
++                "falling back to random split)"
++            )
+             a, b = train_test_split(df, train_size=train_size, random_state=seed)
+         return a, b
+ 
+@@ -102,15 +119,21 @@ def stage_b_build_final_split(master_path: str, new_labeled_path: str,
+     val_df.to_parquet(out_dir / "val.parquet", index=False)
+     test_df.to_parquet(out_dir / "test.parquet", index=False)
+ 
+-    print(f"\nSplit sizes: train={len(train_df)}, val={len(val_df)}, test={len(test_df)}")
++    print(
++        f"\nSplit sizes: train={len(train_df)}, val={len(val_df)}, test={len(test_df)}"
++    )
+     print(f"Wrote train.parquet, val.parquet, test.parquet -> {out_dir}")
+ 
+ 
+ if __name__ == "__main__":
+     if len(sys.argv) < 2:
+         print("Usage:")
+-        print("  Stage A: python finalize_dataset.py stage_a MASTER.xlsx RAW_DIR OUT.xlsx")
+-        print("  Stage B: python finalize_dataset.py stage_b MASTER.xlsx NEW_LABELED.xlsx OUT_DIR")
++        print(
++            "  Stage A: python finalize_dataset.py stage_a MASTER.xlsx RAW_DIR OUT.xlsx"
++        )
++        print(
++            "  Stage B: python finalize_dataset.py stage_b MASTER.xlsx NEW_LABELED.xlsx OUT_DIR"
++        )
+         sys.exit(1)
+ 
+     stage = sys.argv[1]
+@@ -119,4 +142,4 @@ if __name__ == "__main__":
+     elif stage == "stage_b":
+         stage_b_build_final_split(sys.argv[2], sys.argv[3], sys.argv[4])
+     else:
+-        print("Unknown stage:", stage)
+\ No newline at end of file
++        print("Unknown stage:", stage)
+diff --git a/src/pipeline/pre_label_heuristics.py b/src/pipeline/pre_label_heuristics.py
+index 777f37b..d74459e 100644
+--- a/src/pipeline/pre_label_heuristics.py
++++ b/src/pipeline/pre_label_heuristics.py
+@@ -22,8 +22,15 @@ CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "interim" / "to_annota
+ 
+ PHONE_PATTERN = re.compile(r"\b0[789]\d{9}\b")
+ CONTACT_PATTERNS = [
+-    "chat me", "whatsapp", "dm me", "contact me", "call me",
+-    "coupon code", "referral link", "sign up now", "click here to join",
++    "chat me",
++    "whatsapp",
++    "dm me",
++    "contact me",
++    "call me",
++    "coupon code",
++    "referral link",
++    "sign up now",
++    "click here to join",
+ ]
+ URL_PATTERN = re.compile(r"https?://\S+")
+ 
+@@ -53,7 +60,12 @@ def main():
+         for row in reader:
+             rows.append(row)
+ 
+-    counts = {"auto_scam": 0, "auto_legitimate": 0, "still_manual": 0, "already_suggested": 0}
++    counts = {
++        "auto_scam": 0,
++        "auto_legitimate": 0,
++        "still_manual": 0,
++        "already_suggested": 0,
++    }
+ 
+     for row in rows:
+         if row["source"] not in ("nairaland", "dubawa"):
+@@ -78,13 +90,18 @@ def main():
+         writer.writerows(rows)
+ 
+     print("Pre-labeling complete. New suggestions added:")
+-    print(f"  Auto-suggested 'scam' (link + contact method found): {counts['auto_scam']}")
+-    print(f"  Auto-suggested 'legitimate' (long, explanatory, no pitch pattern): {counts['auto_legitimate']}")
++    print(
++        f"  Auto-suggested 'scam' (link + contact method found): {counts['auto_scam']}"
++    )
++    print(
++        "  Auto-suggested 'legitimate' (long, explanatory, no pitch pattern): "
++        f"{counts['auto_legitimate']}"
++    )
+     print(f"  Still blank, needs your manual read: {counts['still_manual']}")
+-    print(f"\nRemember: these are SUGGESTIONS, not final labels. Spot-check the")
++    print("\nRemember: these are SUGGESTIONS, not final labels. Spot-check the")
+     print("auto-suggested ones (especially 'scam' ones - false positives are")
+     print("possible), and definitely still read the ones left blank.")
+ 
+ 
+ if __name__ == "__main__":
+-    main()
+\ No newline at end of file
++    main()
+diff --git a/src/pipeline/pre_label_new_records.py b/src/pipeline/pre_label_new_records.py
+index 2a69fa4..6247408 100644
+--- a/src/pipeline/pre_label_new_records.py
++++ b/src/pipeline/pre_label_new_records.py
+@@ -5,20 +5,34 @@ ambiguous ones blank for manual review.
+ """
+ 
+ import re
++
+ import pandas as pd
+-from pathlib import Path
+ 
+ PHONE_PATTERN = re.compile(r"\b0[789]\d{9}\b|\+234\d{10}")
+ CONTACT_PATTERNS = [
+-    "chat me", "whatsapp", "dm me", "contact me", "call me",
+-    "coupon code", "referral link", "sign up now", "click here to join",
+-    "academy", "guide you", "mentor", "guarantee", "financial freedom",
+-    "trust me", "service charge",
++    "chat me",
++    "whatsapp",
++    "dm me",
++    "contact me",
++    "call me",
++    "coupon code",
++    "referral link",
++    "sign up now",
++    "click here to join",
++    "academy",
++    "guide you",
++    "mentor",
++    "guarantee",
++    "financial freedom",
++    "trust me",
++    "service charge",
+ ]
+ URL_PATTERN = re.compile(r"https?://\S+|t\s*\.\s*me\S*")
+ 
+ BOILERPLATE_PHRASES = [
+-    "leave a reply", "cancel reply", "save my name, email",
++    "leave a reply",
++    "cancel reply",
++    "save my name, email",
+     "your email address will not be published",
+ ]
+ 
+@@ -52,7 +66,12 @@ def looks_like_explanatory_content(text: str) -> bool:
+ 
+ def main(in_path: str):
+     df = pd.read_excel(in_path)
+-    counts = {"auto_scam": 0, "auto_exclude": 0, "auto_legitimate": 0, "still_manual": 0}
++    counts = {
++        "auto_scam": 0,
++        "auto_exclude": 0,
++        "auto_legitimate": 0,
++        "still_manual": 0,
++    }
+ 
+     for idx, row in df.iterrows():
+         text = row["text"]
+@@ -79,7 +98,10 @@ def main(in_path: str):
+ 
+ if __name__ == "__main__":
+     import sys
++
+     if len(sys.argv) < 2:
+-        print("Usage: python pre_label_new_records.py path/to/new_records_to_label.xlsx")
++        print(
++            "Usage: python pre_label_new_records.py path/to/new_records_to_label.xlsx"
++        )
+         sys.exit(1)
+-    main(sys.argv[1])
+\ No newline at end of file
++    main(sys.argv[1])
+diff --git a/src/pipeline/prepare_dapt_corpus.py b/src/pipeline/prepare_dapt_corpus.py
+index e285704..8e09ec5 100644
+--- a/src/pipeline/prepare_dapt_corpus.py
++++ b/src/pipeline/prepare_dapt_corpus.py
+@@ -43,7 +43,9 @@ def load_held_out_texts() -> set:
+     for split in HELD_OUT_SPLITS:
+         path = PROCESSED_DIR / f"{split}.parquet"
+         if not path.exists():
+-            sys.exit(f"ERROR: {path} not found - run finalize_dataset.py stage_b first.")
++            sys.exit(
++                f"ERROR: {path} not found - run finalize_dataset.py stage_b first."
++            )
+         texts = pd.read_parquet(path)["text"].dropna()
+         held_out.update(normalize(str(t)) for t in texts)
+     return held_out
+@@ -53,7 +55,12 @@ def main():
+     held_out = load_held_out_texts()
+     seen = set()
+     lines = []
+-    stats = {"scraped": 0, "naijasenti": 0, "held_out_skipped": 0, "duplicates_skipped": 0}
++    stats = {
++        "scraped": 0,
++        "naijasenti": 0,
++        "held_out_skipped": 0,
++        "duplicates_skipped": 0,
++    }
+ 
+     def add(text: str, source: str):
+         text = normalize(text)
+@@ -90,7 +97,9 @@ def main():
+                     continue
+                 add(line, "naijasenti")
+     else:
+-        print(f"NOTE: {NAIJASENTI_PATH} not found - run prepare_naijasenti.py first if wanted.")
++        print(
++            f"NOTE: {NAIJASENTI_PATH} not found - run prepare_naijasenti.py first if wanted."
++        )
+ 
+     EXTERNAL_DIR.mkdir(parents=True, exist_ok=True)
+     with OUT_PATH.open("w", encoding="utf-8") as f:
+diff --git a/src/pipeline/scrapers/_base.py b/src/pipeline/scrapers/_base.py
+index 3473b45..0edad1b 100644
+--- a/src/pipeline/scrapers/_base.py
++++ b/src/pipeline/scrapers/_base.py
+@@ -16,12 +16,13 @@ Schema per record:
+ """
+ 
+ import json
+-import time
+ import random
+-import ftfy
++import time
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
++import ftfy
++
+ # A realistic browser User-Agent. Some sites (Nairaland, in testing, returned
+ # a bot-detection block on a bare/non-browser request) are sensitive to this.
+ # If you still get blocked, that's a signal to slow down further or fall
+@@ -42,7 +43,7 @@ DATA_RAW_DIR = Path(__file__).resolve().parents[3] / "data" / "raw"
+ def make_record(text: str, source: str, url: str, meta: dict | None = None) -> dict:
+     """Build one record in the shared schema. Call this from every scraper."""
+     return {
+-       "text": ftfy.fix_text(text.strip()),
++        "text": ftfy.fix_text(text.strip()),
+         "source": source,
+         "url": url,
+         "scraped_at": datetime.now(timezone.utc).isoformat(),
+diff --git a/src/pipeline/scrapers/cbn_scraper.py b/src/pipeline/scrapers/cbn_scraper.py
+index a41f2f7..0df5221 100644
+--- a/src/pipeline/scrapers/cbn_scraper.py
++++ b/src/pipeline/scrapers/cbn_scraper.py
+@@ -14,7 +14,9 @@ from urllib.request import Request, urlopen
+ try:
+     from bs4 import BeautifulSoup  # pyright: ignore[reportMissingImports]
+ except ImportError as e:
+-    raise ImportError("bs4 library is required. Install it with: pip install beautifulsoup4") from e
++    raise ImportError(
++        "bs4 library is required. Install it with: pip install beautifulsoup4"
++    ) from e
+ 
+ from _base import DEFAULT_HEADERS, make_record, save_records
+ 
+@@ -38,7 +40,7 @@ def scrape() -> list[dict]:
+ 
+     records = []
+     full_text = soup.get_text(separator="\n", strip=True)
+-    lines = [l for l in full_text.split("\n") if l.strip()]
++    lines = [ln for ln in full_text.split("\n") if ln.strip()]
+ 
+     for i, line in enumerate(lines):
+         matched_category = next((c for c in KNOWN_CATEGORIES if c in line), None)
+@@ -71,4 +73,4 @@ def scrape() -> list[dict]:
+ 
+ if __name__ == "__main__":
+     recs = scrape()
+-    save_records(recs, SOURCE_NAME)
+\ No newline at end of file
++    save_records(recs, SOURCE_NAME)
+diff --git a/src/pipeline/scrapers/dubawa_scraper.py b/src/pipeline/scrapers/dubawa_scraper.py
+index f798a62..2251c81 100644
+--- a/src/pipeline/scrapers/dubawa_scraper.py
++++ b/src/pipeline/scrapers/dubawa_scraper.py
+@@ -16,10 +16,9 @@ source one way; review per the annotation guide's fallback rubric.
+ import sys
+ 
+ import requests  # type: ignore
++from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
+ from bs4 import BeautifulSoup  # type: ignore
+ 
+-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
+-
+ SOURCE_NAME = "dubawa"
+ 
+ BOILERPLATE_PHRASES = [
+@@ -82,4 +81,4 @@ if __name__ == "__main__":
+         print("Usage: python dubawa_scraper.py URL [URL ...]")
+         sys.exit(1)
+     records = scrape_many(urls)
+-    save_records(records, SOURCE_NAME)
+\ No newline at end of file
++    save_records(records, SOURCE_NAME)
+diff --git a/src/pipeline/scrapers/legitimate_content_scraper.py b/src/pipeline/scrapers/legitimate_content_scraper.py
+index 6513cfa..c8d184a 100644
+--- a/src/pipeline/scrapers/legitimate_content_scraper.py
++++ b/src/pipeline/scrapers/legitimate_content_scraper.py
+@@ -8,10 +8,9 @@ were tried and dropped (rate-limited / JavaScript-rendered respectively).
+ import sys
+ 
+ import requests  # type: ignore
++from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
+ from bs4 import BeautifulSoup  # type: ignore
+ 
+-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
+-
+ SOURCE_NAME = "legitimate_fintech"
+ 
+ BOILERPLATE_PHRASES = [
+@@ -76,4 +75,4 @@ if __name__ == "__main__":
+         print("Usage: python legitimate_content_scraper.py URL [URL ...]")
+         sys.exit(1)
+     records = scrape_many(urls)
+-    save_records(records, SOURCE_NAME)
+\ No newline at end of file
++    save_records(records, SOURCE_NAME)
+diff --git a/src/pipeline/scrapers/nairaland_scraper.py b/src/pipeline/scrapers/nairaland_scraper.py
+index d261d67..21433a4 100644
+--- a/src/pipeline/scrapers/nairaland_scraper.py
++++ b/src/pipeline/scrapers/nairaland_scraper.py
+@@ -34,10 +34,9 @@ pagination for long threads.
+ import sys
+ 
+ import requests
++from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
+ from bs4 import BeautifulSoup
+ 
+-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
+-
+ SOURCE_NAME = "nairaland"
+ 
+ 
+@@ -62,9 +61,7 @@ def scrape_thread(thread_url: str, post_max: int = 50) -> list[dict]:
+         text = div.get_text(separator=" ", strip=True)
+         if len(text) < 20:  # skip near-empty / signature-only posts
+             continue
+-        records.append(
+-            make_record(text=text, source=SOURCE_NAME, url=thread_url)
+-        )
++        records.append(make_record(text=text, source=SOURCE_NAME, url=thread_url))
+     return records
+ 
+ 
+diff --git a/src/pipeline/scrapers/regulator_template_scraper.py b/src/pipeline/scrapers/regulator_template_scraper.py
+index 2a8cd6b..6d57348 100644
+--- a/src/pipeline/scrapers/regulator_template_scraper.py
++++ b/src/pipeline/scrapers/regulator_template_scraper.py
+@@ -24,10 +24,9 @@ Check robots.txt for each of these yourself before scraping.
+ import sys
+ 
+ import requests
++from _base import DEFAULT_HEADERS, make_record, polite_delay, save_records
+ from bs4 import BeautifulSoup
+ 
+-from _base import DEFAULT_HEADERS, make_record, save_records, polite_delay
+-
+ 
+ def scrape_page(url: str, source_name: str) -> list[dict]:
+     resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=20)
+@@ -69,7 +68,10 @@ def scrape_many(urls: list[str], source_name: str) -> list[dict]:
+ if __name__ == "__main__":
+     if len(sys.argv) < 3:
+         print("Usage: python regulator_template_scraper.py SOURCE_NAME URL [URL ...]")
+-        print('Example: python regulator_template_scraper.py cbn https://www.cbn.gov.ng/supervision/cpdfraudandscam.html')
++        print(
++            "Example: python regulator_template_scraper.py cbn "
++            "https://www.cbn.gov.ng/supervision/cpdfraudandscam.html"
++        )
+         sys.exit(1)
+     source_name = sys.argv[1]
+     urls = sys.argv[2:]
+diff --git a/src/pipeline/scrapers/sec_scraper.py b/src/pipeline/scrapers/sec_scraper.py
+index 06554dc..753765d 100644
+--- a/src/pipeline/scrapers/sec_scraper.py
++++ b/src/pipeline/scrapers/sec_scraper.py
+@@ -25,11 +25,11 @@ if TYPE_CHECKING:  # help static analyzers recognize the requests types
+     import requests
+ 
+ try:
+-    import requests
++    import requests  # noqa: F811
+ except Exception:  # pragma: no cover - fallback when requests not available
+     # Minimal fallback implementing the parts of requests used in this file.
+-    import urllib.request
+     import urllib.error
++    import urllib.request
+ 
+     class _Response:
+         def __init__(self, content, status_code):
+@@ -38,7 +38,9 @@ except Exception:  # pragma: no cover - fallback when requests not available
+ 
+         def raise_for_status(self):
+             if not (200 <= self.status_code < 300):
+-                raise urllib.error.HTTPError(None, self.status_code, "HTTP error", None, None)
++                raise urllib.error.HTTPError(
++                    None, self.status_code, "HTTP error", None, None
++                )
+ 
+     class requests:  # type: ignore
+         @staticmethod
+@@ -49,12 +51,13 @@ except Exception:  # pragma: no cover - fallback when requests not available
+                     content = resp.read()
+                     status = resp.getcode()
+             except urllib.error.HTTPError as e:
+-                content = e.read() if hasattr(e, 'read') else b''
+-                status = e.code if hasattr(e, 'code') else 500
++                content = e.read() if hasattr(e, "read") else b""
++                status = e.code if hasattr(e, "code") else 500
+             return _Response(content, status)
+-from bs4 import BeautifulSoup
++
+ 
+ from _base import DEFAULT_HEADERS, make_record, save_records
++from bs4 import BeautifulSoup
+ 
+ URL = "https://sec.gov.ng/for-investors/known-investment-scams/"
+ SOURCE_NAME = "sec_nigeria"
+diff --git a/src/pipeline/scrapers/telegram_scraper.py b/src/pipeline/scrapers/telegram_scraper.py
+index afccf83..3cfb3ac 100644
+--- a/src/pipeline/scrapers/telegram_scraper.py
++++ b/src/pipeline/scrapers/telegram_scraper.py
+@@ -17,8 +17,8 @@ import sys
+ from pathlib import Path
+ 
+ from dotenv import load_dotenv
+-from telethon.sync import TelegramClient
+ from telethon.errors import ChannelPrivateError, UsernameNotOccupiedError
++from telethon.sync import TelegramClient
+ 
+ sys.path.insert(0, str(Path(__file__).parent))
+ from _base import make_record, save_records  # noqa: E402
+@@ -40,7 +40,9 @@ def scrape_channel(client, channel_username: str, limit: int = 200) -> list[dict
+     try:
+         entity = client.get_entity(channel_username)
+     except (ChannelPrivateError, ValueError):
+-        print(f"  -> Cannot access @{channel_username} (private, or username not found) - skipping")
++        print(
++            f"  -> Cannot access @{channel_username} (private, or username not found) - skipping"
++        )
+         return records
+     except UsernameNotOccupiedError:
+         print(f"  -> @{channel_username} does not exist - skipping")
+@@ -63,7 +65,9 @@ def scrape_channel(client, channel_username: str, limit: int = 200) -> list[dict
+ def main():
+     channels = sys.argv[1:]
+     if not channels:
+-        print("Usage: python telegram_scraper.py CHANNEL_USERNAME [CHANNEL_USERNAME ...]")
++        print(
++            "Usage: python telegram_scraper.py CHANNEL_USERNAME [CHANNEL_USERNAME ...]"
++        )
+         sys.exit(1)
+ 
+     with TelegramClient("scam_detector_session", API_ID, API_HASH) as client:
+@@ -78,4 +82,4 @@ def main():
+ 
+ 
+ if __name__ == "__main__":
+-    main()
+\ No newline at end of file
++    main()
