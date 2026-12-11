@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        patterns: [black, isort, flake8, pytest, pytest-cov, pre-commit]
+      ml-libraries:
+        patterns: [torch, transformers, datasets, huggingface-hub, scikit-learn, lime, shap]
+
+  - package-ecosystem: pip
+    directory: /src/pipeline/scrapers
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

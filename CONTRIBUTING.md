@@ -32,7 +32,8 @@ chore: bump transformers to 4.4x
 
 ## Pull requests
 
-- Every PR into `main` must pass CI (lint + tests) before merge.
+- Every PR into `main` must pass CI (lint, tests and the data/secrets guard; the required check is
+  **CI passed**) before merge. See `docs/CI_CD.md` to run the same checks locally.
 - Use the PR template — it asks what changed, why, and how it was verified.
 - Link the related issue.
 
