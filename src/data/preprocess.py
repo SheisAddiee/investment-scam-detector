@@ -36,6 +36,24 @@ PHONE_PATTERNS = [
     re.compile(r"(?<!\d)(?<!\d\.)0[789][01]\d(?:[\s\-]?\d){7}(?!\.?\d)"),
 ]
 
+# Phone numbers partly spelled in words to dodge filters: "zero801234567two".
+# A run of digits and digit words; masked only if it holds 10+ digit
+# positions, at least one digit word and at least 7 numerals (so ordinary
+# prose like "one or two" is untouched).
+_DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine"
+_MIXED_PHONE_CANDIDATE = re.compile(
+    r"(?i)(?<![\w.])(?:(?:" + _DIGIT_WORDS + r"|\d)[\s\-]?){10,15}(?![\w.]*\d)"
+)
+
+
+def _mask_mixed_phone(match):
+    s = match.group(0)
+    if re.search("(?i)" + _DIGIT_WORDS, s) and len(re.findall(r"\d", s)) >= 7:
+        trailing = s[len(s.rstrip()):]
+        return PHONE_TOKEN + trailing
+    return s
+
+
 # Nigerian bank account numbers (NUBAN) are exactly 10 digits.
 ACCOUNT_PATTERN = re.compile(r"(?<!\d)(?<!\d[.,])\d{10}(?![.,]?\d)")
 
@@ -57,6 +75,7 @@ def mask_pii(text):
     text = URL_PATTERN.sub(URL_TOKEN, text)
     for pattern in PHONE_PATTERNS:
         text = pattern.sub(PHONE_TOKEN, text)
+    text = _MIXED_PHONE_CANDIDATE.sub(_mask_mixed_phone, text)
     text = ACCOUNT_PATTERN.sub(ACCOUNT_TOKEN, text)
     text = USER_PATTERN.sub(USER_TOKEN, text)
     return text

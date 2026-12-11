@@ -23,6 +23,9 @@ def test_clean_text_strips_whitespace():
     ("0 8 0 1 2 3 4 5 6 7 8", "[PHONE]"),
     ("WHAT'S APP  +1 5 5 5 0 1 0 0 1 2 3 )", "WHAT'S APP  [PHONE] )"),
     ("2 3 4  8 0 1 2 3 4 5 6 7 8", "[PHONE]"),
+    # Partly spelled in words
+    ("WhatsApp via zero801234567two", "WhatsApp via [PHONE]"),
+    ("call zero eight zero 1234 5678 now", "call [PHONE] now"),
     # Number at the end of a sentence keeps its full stop
     ("(whatsapp), 08098765432. Bank", "(whatsapp), [PHONE]. Bank"),
 ])
@@ -56,6 +59,8 @@ def test_mask_emails_and_handles():
     "1000naira for 1000000000000",
     "sum of #150,000",
     "1647721.478487",
+    "one or two people, maybe three",
+    "I have one 2 3 four tokens",
 ])
 def test_does_not_mask_ordinary_numbers(text):
     assert mask_pii(text) == text
