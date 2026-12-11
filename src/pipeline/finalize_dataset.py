@@ -8,7 +8,8 @@ process as before (fill in 'final_label' column, scam/legitimate/exclude).
 
 STAGE B (run after Stage A's output is labeled): merges everything -
 the original 903 annotated records + the newly labeled ones - into one
-final dataset, then produces a stratified train/val/test split per
+final dataset, masks personal/contact details in the text (see
+src.data.preprocess.mask_pii), then produces a stratified train/val/test split per
 params.yaml's ratios, saved as parquet files ready for Colab.
 """
 
@@ -16,6 +17,10 @@ import sys
 import json
 import pandas as pd
 from pathlib import Path
+
+# Allow running as a plain script: `python src/pipeline/finalize_dataset.py ...`
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.data.preprocess import mask_pii  # noqa: E402
 
 
 def stage_a_find_new_records(master_path: str, raw_dir: str, out_path: str):
@@ -62,6 +67,13 @@ def stage_b_build_final_split(master_path: str, new_labeled_path: str,
         master[["id", "source", "text", "url", "final_label"]],
         new_labeled[["id", "source", "text", "url", "final_label"]],
     ], ignore_index=True)
+
+    # Replace phone numbers, bank accounts, URLs, emails and @handles with
+    # placeholder tokens ([PHONE], [ACCOUNT], [URL], [EMAIL], [USER]) so the
+    # released splits hold no personal contact details and the model cannot
+    # shortcut on specific numbers/links. The 'url' column is the record's
+    # source link (provenance only, not a model input) and is kept as-is.
+    combined["text"] = combined["text"].map(mask_pii)
 
     usable = combined[combined["final_label"].isin(["scam", "legitimate"])].copy()
     usable["label"] = (usable["final_label"] == "scam").astype(int)
