@@ -291,3 +291,18 @@ def test_corpus_size_warning(tmp_path):
     )
     assert corpus_size_warning(tmp_path, 778) is None
     assert "778" in corpus_size_warning(tmp_path, 846)
+
+
+# ---------- DAPT corpus: near-copies of val/test texts are dropped ----------
+
+
+def test_dapt_drops_near_copies_of_held_out_texts():
+    from src.pipeline.prepare_dapt_corpus import near_held_out_mask
+
+    held_out = ["There's no official minimum, but you need about ₦50,000 to ₦100,000"]
+    lines = [
+        "There's no official minimum, but you need about â‚¦50,000 to â‚¦100,000",
+        "Mutual funds pool money from many investors and are regulated by SEC",
+    ]
+    assert near_held_out_mask(lines, held_out) == [True, False]
+    assert near_held_out_mask([], held_out) == []

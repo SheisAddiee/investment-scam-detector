@@ -6,8 +6,12 @@ with the same placeholder tokens as the classification splits.
 
 To keep evaluation clean, any post that appears in the validation or test
 split (data/processed/val.parquet, test.parquet) is left out, so the model
-never sees evaluation texts during pretraining. Duplicate lines are removed.
-Run finalize_dataset.py stage_b first so the splits exist.
+never sees evaluation texts during pretraining. Exact matching is not enough:
+the annotation spreadsheets and the raw scrape sometimes differ by encoding
+(e.g. "â‚¦" for "₦"), so any line with TF-IDF cosine similarity >= 0.80 to a
+val/test text is also dropped (the same threshold the cross-validation
+notebook uses). Duplicate lines are removed.
+Run build_corpus.py first so the splits exist.
 
 Output: data/external/dapt_corpus.txt
 """
@@ -30,6 +34,7 @@ EXTERNAL_DIR = ROOT / "data" / "external"
 NAIJASENTI_PATH = EXTERNAL_DIR / "naijasenti_pcm_text.txt"
 OUT_PATH = EXTERNAL_DIR / "dapt_corpus.txt"
 HELD_OUT_SPLITS = ["val", "test"]
+NEAR_DUP_THRESHOLD = 0.80
 
 
 def normalize(text: str) -> str:
@@ -43,22 +48,35 @@ def load_held_out_texts() -> set:
     for split in HELD_OUT_SPLITS:
         path = PROCESSED_DIR / f"{split}.parquet"
         if not path.exists():
-            sys.exit(
-                f"ERROR: {path} not found - run finalize_dataset.py stage_b first."
-            )
+            sys.exit(f"ERROR: {path} not found - run build_corpus.py first.")
         texts = pd.read_parquet(path)["text"].dropna()
         held_out.update(normalize(str(t)) for t in texts)
     return held_out
+
+
+def near_held_out_mask(lines: list, held_out, threshold: float = NEAR_DUP_THRESHOLD):
+    """Boolean list: True where a line is TF-IDF-similar (>= threshold) to a held-out text."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    held_out = list(held_out)
+    if not lines or not held_out:
+        return [False] * len(lines)
+    vec = TfidfVectorizer(sublinear_tf=True).fit(lines + held_out)
+    sims = cosine_similarity(vec.transform(lines), vec.transform(held_out))
+    return [bool(x) for x in sims.max(axis=1) >= threshold]
 
 
 def main():
     held_out = load_held_out_texts()
     seen = set()
     lines = []
+    sources = []
     stats = {
         "scraped": 0,
         "naijasenti": 0,
         "held_out_skipped": 0,
+        "near_held_out_skipped": 0,
         "duplicates_skipped": 0,
     }
 
@@ -72,7 +90,7 @@ def main():
             return
         seen.add(text)
         lines.append(text)
-        stats[source] += 1
+        sources.append(source)
 
     for jsonl_file in sorted(RAW_DIR.glob("*.jsonl")):
         with jsonl_file.open(encoding="utf-8") as f:
@@ -101,6 +119,13 @@ def main():
             f"NOTE: {NAIJASENTI_PATH} not found - run prepare_naijasenti.py first if wanted."
         )
 
+    near = near_held_out_mask(lines, held_out)
+    stats["near_held_out_skipped"] = sum(near)
+    lines = [t for t, n in zip(lines, near) if not n]
+    sources = [s for s, n in zip(sources, near) if not n]
+    for source in sources:
+        stats[source] += 1
+
     EXTERNAL_DIR.mkdir(parents=True, exist_ok=True)
     with OUT_PATH.open("w", encoding="utf-8") as f:
         for line in lines:
@@ -109,6 +134,10 @@ def main():
     print(f"Scraped records kept: {stats['scraped']}")
     print(f"NaijaSenti lines kept: {stats['naijasenti']}")
     print(f"Skipped (in val/test split): {stats['held_out_skipped']}")
+    print(
+        f"Skipped (similarity >= {NEAR_DUP_THRESHOLD} to a val/test text): "
+        f"{stats['near_held_out_skipped']}"
+    )
     print(f"Skipped (duplicate): {stats['duplicates_skipped']}")
     print(f"Total DAPT corpus lines: {len(lines)}")
     print(f"Wrote -> {OUT_PATH}")
