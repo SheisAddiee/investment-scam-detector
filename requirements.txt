@@ -1,6 +1,6 @@
 transformers==4.44.2
 datasets==2.21.0
-torch==2.4.1
+torch==2.13.0
 scikit-learn==1.5.1
 pandas==2.2.2
 pyarrow==17.0.0
