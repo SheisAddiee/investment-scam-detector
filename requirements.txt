@@ -12,11 +12,11 @@ pyyaml==6.0.2
 python-dotenv==1.0.1
 huggingface-hub==0.24.6
 dvc==3.55.2
-pytest==8.3.2
-black==24.8.0
-isort==5.13.2
-flake8==7.1.1
-pre-commit==3.8.0
+pytest==9.2.0
+black==26.12.0
+isort==9.0.2
+flake8==7.5.0
+pre-commit==4.7.0
 ftfy==6.2.3
 python-dotenv==1.0.1
 openpyxl==3.1.5
