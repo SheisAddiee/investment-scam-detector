@@ -14,7 +14,7 @@ results are honestly scoped rather than overclaimed.*
 
 ## Training data
 - Sources: SEC Nigeria, CBN, Nairaland, Dubawa, licensed fintech blogs (Cowrywise/Nairametrics/Proshare/NGX Pulse/Trove), Telegram (moneypads, Crypto_Pulse_Nigeria)
-- Size: 846 labeled records (769 legitimate, 77 scam), split 592/126/128 (train/val/test)
+- Size: 846 labeled records (769 legitimate, 77 scam) before cleaning; 778 after removing short texts, duplicates and label conflicts (715 legitimate, 63 scam), split 544/117/117 (train/val/test). Built by `src/pipeline/build_corpus.py`.
 - Known gaps: severe class imbalance (~10:1 legitimate:scam); scam-class examples concentrated among a small number of repeat operators identified during annotation
 
 ## Evaluation results

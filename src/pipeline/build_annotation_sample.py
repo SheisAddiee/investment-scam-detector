@@ -2,6 +2,9 @@
 Builds a blind sample for a second annotator, to measure inter-annotator
 agreement (Cohen's kappa) against the existing labels.
 
+It reads the cleaned corpus written by src/pipeline/build_corpus.py (the 778
+messages, 63 scams, that the dissertation reports on), so run that first.
+
 The sample holds every scam message plus a random set of legitimate ones
 (default 100, spread across sources in proportion), shuffled together.
 Two files are written to data/interim/annotation/ (git-ignored):
@@ -21,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -59,6 +63,30 @@ def load_labelled(processed_dir: Path = PROCESSED_DIR) -> pd.DataFrame:
     # The same text should be judged once, not twice.
     df = df.drop_duplicates(subset="text", keep="first")
     return df.reset_index(drop=True)
+
+
+def corpus_size_warning(processed_dir: Path, n_texts: int):
+    """Message if counts.json says the corpus has a different size, else None.
+
+    counts.json is written by build_corpus.py. A mismatch means data/processed
+    holds some other dataset (for example the older 846-record split).
+    """
+    counts_path = processed_dir / "counts.json"
+    if not counts_path.exists():
+        return (
+            "counts.json not found in "
+            f"{processed_dir}: cannot confirm this is the cleaned corpus. "
+            "Run src/pipeline/build_corpus.py first."
+        )
+    expected = json.loads(counts_path.read_text(encoding="utf-8")).get(
+        "used_after_cleaning"
+    )
+    if expected is not None and expected != n_texts:
+        return (
+            f"counts.json says {expected} messages but {n_texts} distinct texts "
+            "were loaded. Rebuild with src/pipeline/build_corpus.py."
+        )
+    return None
 
 
 def proportional_allocation(counts: pd.Series, total: int) -> dict:
@@ -138,6 +166,9 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
 
     df = load_labelled(args.processed_dir)
+    warning = corpus_size_warning(args.processed_dir, len(df))
+    if warning:
+        print(f"WARNING: {warning}\n")
     sheet, key = build_sample(df, n_legit=args.n_legit, seed=args.seed)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)

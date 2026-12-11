@@ -6,6 +6,11 @@ annotation file was built (new Telegram data, new Nairaland batch) and
 exports them to a small CSV for a final quick annotation pass - same
 process as before (fill in 'final_label' column, scam/legitimate/exclude).
 
+NOTE: the dissertation corpus (778 cleaned messages, 63 scams) is built by
+src/pipeline/build_corpus.py, which adds the length filter and the duplicate
+and label-conflict removal that Stage B below does not do. Use build_corpus.py
+for anything that has to match the reported results.
+
 STAGE B (run after Stage A's output is labeled): merges everything -
 the original 903 annotated records + the newly labeled ones - into one
 final dataset, masks personal/contact details in the text (see
