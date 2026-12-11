@@ -27,4 +27,13 @@ data/processed/    cleaned, labeled data ready for training (gitignored except s
 
 ## Regenerating
 
-See `src/data/scraper.py` and `src/data/preprocess.py`. Document exact steps here once finalized.
+The cleaned corpus (778 messages, 63 scams) is rebuilt from the private annotated spreadsheets:
+
+```
+python src/pipeline/build_corpus.py --annotated master_annotated_FINAL.xlsx new_records_to_label_FINAL.xlsx --out data/processed
+```
+
+It writes `train/val/test` as `.csv` (for the Colab notebooks) and `.parquet`, plus `counts.json`
+with every cleaning count. The spreadsheets hold unmasked text and must stay out of git and out of
+cloud-synced folders; the outputs are masked with `mask_pii`. Then build the second-annotator sample
+with `src/pipeline/build_annotation_sample.py`.
