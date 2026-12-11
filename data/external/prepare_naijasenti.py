@@ -13,7 +13,13 @@ OUT_PATH = OUT_DIR / "naijasenti_pcm_text.txt"
 
 def main():
     print("Downloading NaijaSenti-Twitter (Nigerian Pidgin split)...")
-    ds = load_dataset("HausaNLP/NaijaSenti-Twitter", "pcm")
+    # The dataset's loading script is no longer supported by `datasets` >= 4,
+    # so read the Hub's auto-converted Parquet files for the "pcm" config.
+    ds = load_dataset(
+        "HausaNLP/NaijaSenti-Twitter",
+        revision="refs/convert/parquet",
+        data_dir="pcm",
+    )
 
     count = 0
     with OUT_PATH.open("w", encoding="utf-8") as f:

@@ -27,6 +27,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/interim/*
 !data/interim/.gitkeep
+# Third-party download, rebuilt by data/external/prepare_naijasenti.py
+data/external/naijasenti_pcm_text.txt
 data/processed/*.csv
 data/processed/*.parquet
 !data/processed/.gitkeep
