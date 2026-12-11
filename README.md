@@ -3,7 +3,7 @@
 [![CI](https://github.com/SheisAddiee/investment-scam-detector/actions/workflows/ci.yml/badge.svg)](https://github.com/SheisAddiee/investment-scam-detector/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> BSc final-year research project — Department of Computer Science, Nile University of Nigeria.
+> BSc final-year research project — Department of Computer Science, Veritas University
 > This system doesn't just classify — it shows domain adaptation working, live, side by side.
 
 ## Problem
