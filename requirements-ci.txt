@@ -2,7 +2,7 @@
 # Versions match requirements.txt where a package appears in both, so CI tests
 # the same code paths. The heavy packages (torch, transformers, gradio, ...) are
 # installed only by .github/workflows/dependency-health.yml.
-pandas==2.2.2
+pandas==3.1.2
 numpy==1.26.4
 pyarrow==17.0.0
 pyyaml==6.0.2
