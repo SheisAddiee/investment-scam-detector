@@ -3,7 +3,7 @@
 # the same code paths. The heavy packages (torch, transformers, gradio, ...) are
 # installed only by .github/workflows/dependency-health.yml.
 pandas==2.2.2
-numpy==1.26.4
+numpy==2.5.5
 pyarrow==17.0.0
 pyyaml==6.0.2
 python-dotenv==1.0.1
